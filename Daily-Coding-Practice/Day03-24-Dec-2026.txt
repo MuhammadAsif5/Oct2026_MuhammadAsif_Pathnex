@@ -1,0 +1,70 @@
+# Ansible -- Install Apache and start service
+
+---
+- name: Install and Start Apache 
+  hosts: all
+  become: yes
+
+    tasks:
+        - name: Install Apache
+          yum: 
+            name: httpd
+            state: present
+
+        - name: Start Apache
+          service: 
+            name: httpd
+            state: started 
+            enabled: yes
+
+
+# Terraform -- EC2 Instance (t3.medium) 
+
+    provider "aws" { 
+        region = "us-east-1" 
+    }
+    
+    resource "aws_instance" "TestEC2VM01" {
+        ami             = "ami-0abcd1234abcd1234" 
+        instance_type   = "t3.medium" 
+        
+        tags  = { 
+            Name = "TestEC2VM" 
+            } 
+    }           
+
+# Kubernetes — Create a ReplicaSet with 3 Replicas apiVersion: apps/v1 kind: ReplicaSet metadata: name: pathnex-replicaset spec: replicas: 3 selector: matchLabels: app: pathnex-app template: metadata: labels: app: pathnex-app spec: containers: - name: app image: nginx ports: - containerPort: 80 🔹 Shell Script — User Info #!/bin/bash echo "Current user: 
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata: 
+    name: test-replicaSet
+spec:  
+    replicas: 3
+    selector:
+        matchLabels: 
+            app: test-app
+    template:
+        metadata: 
+            labels: 
+                app: test-app
+        spec: 
+            containers:
+                - name: testapp
+                  image: nginx
+                  ports:
+                  - containerPort: 80      
+
+
+# Docker File for Nginx File Server
+
+FROM nginx:latest
+COPY index.html /usr/share/nginx/html/index.html
+
+#bash
+
+#!/bin/bash
+
+docker build -t test-nginx . 
+docker run -d --name test-nginx-container -p 80:80 test-nginx
+
+
